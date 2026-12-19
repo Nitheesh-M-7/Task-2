@@ -1,0 +1,329 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Authentication App</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    margin: 0;
+    background: #eef2ff;
+    color: #1e293b;
+}
+
+.container {
+    max-width: 450px;
+    margin: 50px auto;
+    padding: 25px;
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px #0002;
+}
+
+h1, h2 {
+    text-align: center;
+    color: #2563eb;
+}
+
+p {
+    text-align: center;
+}
+
+input, select {
+    width: 100%;
+    padding: 13px;
+    margin: 10px 0;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+}
+
+button {
+    width: 100%;
+    padding: 13px;
+    margin-top: 10px;
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #1d4ed8;
+}
+
+.hidden {
+    display: none;
+}
+
+.dashboard {
+    max-width: 600px;
+}
+
+.card {
+    background: #eff6ff;
+    padding: 20px;
+    margin: 15px 0;
+    border-radius: 10px;
+}
+
+#message {
+    color: #dc2626;
+    text-align: center;
+}
+</style>
+</head>
+
+<body>
+
+<!-- ONBOARDING -->
+<div class="container" id="onboarding">
+
+    <h1>Welcome!</h1>
+
+    <p>Welcome to our modern application.</p>
+
+    <div class="card">
+        <h3>Easy Registration</h3>
+        <p>Create your account easily.</p>
+    </div>
+
+    <div class="card">
+        <h3>Secure Login</h3>
+        <p>Access your account using your credentials.</p>
+    </div>
+
+    <div class="card">
+        <h3>Role-Based Access</h3>
+        <p>Different dashboards for different users.</p>
+    </div>
+
+    <button onclick="showPage('register')">
+        Get Started
+    </button>
+
+    <button onclick="showPage('login')">
+        Already Have Account? Login
+    </button>
+
+</div>
+
+<!-- REGISTER -->
+<div class="container hidden" id="register">
+
+    <h2>Create Account</h2>
+
+    <input id="regName" placeholder="Enter Name">
+
+    <input id="regEmail" type="email"
+    placeholder="Enter Email">
+
+    <input id="regPassword" type="password"
+    placeholder="Create Password">
+
+    <select id="regRole">
+        <option value="user">User</option>
+        <option value="manager">Manager</option>
+        <option value="admin">Admin</option>
+    </select>
+
+    <button onclick="register()">Register</button>
+
+    <button onclick="showPage('login')">
+        Back to Login
+    </button>
+
+    <p id="regMessage"></p>
+
+</div>
+
+<!-- LOGIN -->
+<div class="container hidden" id="login">
+
+    <h2>User Login</h2>
+
+    <input id="loginEmail" type="email"
+    placeholder="Enter Email">
+
+    <input id="loginPassword" type="password"
+    placeholder="Enter Password">
+
+    <button onclick="login()">Login</button>
+
+    <button onclick="showPage('register')">
+        Create New Account
+    </button>
+
+    <p id="loginMessage"></p>
+
+</div>
+
+<!-- DASHBOARD -->
+<div class="container dashboard hidden" id="dashboard">
+
+    <h2 id="welcomeUser">Dashboard</h2>
+
+    <p id="roleText"></p>
+
+    <div id="roleContent"></div>
+
+    <button onclick="logout()">Logout</button>
+
+</div>
+
+<script>
+
+// Demo user storage
+let users = [];
+
+// Page Navigation
+function showPage(page) {
+
+    document.querySelectorAll(".container")
+    .forEach(element => {
+        element.classList.add("hidden");
+    });
+
+    document.getElementById(page)
+    .classList.remove("hidden");
+}
+
+// Registration
+function register() {
+
+    let name = document.getElementById("regName").value.trim();
+    let email = document.getElementById("regEmail").value.trim();
+    let password = document.getElementById("regPassword").value;
+    let role = document.getElementById("regRole").value;
+
+    if (!name || !email || !password) {
+        alert("Please fill all fields");
+        return;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        alert("Enter a valid email");
+        return;
+    }
+
+    if (password.length < 6) {
+        alert("Password must have at least 6 characters");
+        return;
+    }
+
+    if (users.some(user => user.email === email)) {
+        alert("Email already registered");
+        return;
+    }
+
+    users.push({
+        name: name,
+        email: email,
+        password: password,
+        role: role
+    });
+
+    alert("Registration successful!");
+
+    showPage("login");
+}
+
+// Login
+function login() {
+
+    let email = document.getElementById("loginEmail").value.trim();
+    let password = document.getElementById("loginPassword").value;
+
+    let user = users.find(u =>
+        u.email === email &&
+        u.password === password
+    );
+
+    if (!user) {
+        document.getElementById("loginMessage")
+        .innerText = "Invalid email or password";
+        return;
+    }
+
+    openDashboard(user);
+}
+
+// Role Based Dashboard
+function openDashboard(user) {
+
+    showPage("dashboard");
+
+    document.getElementById("welcomeUser")
+    .innerText = "Welcome, " + user.name;
+
+    document.getElementById("roleText")
+    .innerText = "Your Role: " + user.role.toUpperCase();
+
+    let content = document.getElementById("roleContent");
+
+    if (user.role === "admin") {
+
+        content.innerHTML = `
+        <div class="card">
+            <h3>Admin Dashboard</h3>
+            <p>Manage users and application settings.</p>
+            <button onclick="alert('User management opened')">
+            Manage Users</button>
+            <button onclick="alert('Settings opened')">
+            Manage Settings</button>
+        </div>`;
+
+    }
+
+    else if (user.role === "manager") {
+
+        content.innerHTML = `
+        <div class="card">
+            <h3>Manager Dashboard</h3>
+            <p>Manage projects and monitor reports.</p>
+            <button onclick="alert('Projects opened')">
+            View Projects</button>
+            <button onclick="alert('Reports opened')">
+            View Reports</button>
+        </div>`;
+
+    }
+
+    else {
+
+        content.innerHTML = `
+        <div class="card">
+            <h3>User Dashboard</h3>
+            <p>Welcome to your personal dashboard.</p>
+            <button onclick="alert('Profile opened')">
+            View Profile</button>
+            <button onclick="alert('Services opened')">
+            View Services</button>
+        </div>`;
+
+    }
+
+}
+
+// Logout
+function logout() {
+
+    document.getElementById("loginEmail").value = "";
+    document.getElementById("loginPassword").value = "";
+
+    alert("Logged out successfully");
+
+    showPage("login");
+}
+
+</script>
+
+</body>
+</html>
